@@ -49,7 +49,6 @@ class DenseLayer:
         self.W = self._init_weights(self.input_dim, self.output_dim, method, seed)
         self.b = np.zeros((1, self.output_dim), dtype=np.float64)
 
-        # Forward caches populated during forward() for use in backward().
         self.X: Optional[np.ndarray] = None
         self.Z: Optional[np.ndarray] = None
         self.A: Optional[np.ndarray] = None
@@ -66,7 +65,7 @@ class DenseLayer:
             std = np.sqrt(2.0 / (input_dim + output_dim))
         elif method == "he":
             std = np.sqrt(2.0 / input_dim)
-        else:  # "random"
+        else:
             std = 0.01
 
         if seed is not None:
