@@ -131,7 +131,7 @@ def plot_membership_functions(fuzzy: FuzzyRiskSystem, path: str) -> None:
         "Mamdani FIS Summary\n\n"
         "• 4 Antecedents (3 terms each)\n"
         "• 1 Consequent (Final Risk 0–100)\n"
-        "• 18 Clinical IF-THEN Rules\n"
+        "• 22 Clinical IF-THEN Rules\n"
         "• Centroid Defuzzification\n"
         "• 0 Fallbacks on Val & Test Sets",
         ha="center",
