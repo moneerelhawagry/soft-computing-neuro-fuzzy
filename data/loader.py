@@ -130,6 +130,18 @@ def load_data(path="data/pima.csv", seed=42):
         "medians": medians,
     }
 
+def load_dataset(path="data/pima.csv", seed=42):
+    """Compatibility wrapper for the hybrid pipeline."""
+    dataset = load_data(path=path, seed=seed)
+
+    # Mustafa's hybrid pipeline expects this key.
+    dataset["X_test_raw"] = dataset["raw_test"]
+
+    # Pima feature indices: Age, Glucose, BMI.
+    dataset["vital_indices"] = (7, 1, 5)
+
+    return dataset
+
 
 def compute_metrics(y_true, y_pred_labels):
     """Accuracy, Precision, Recall, F1 and confusion matrix (numpy only).

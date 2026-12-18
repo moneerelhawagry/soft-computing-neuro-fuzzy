@@ -4,6 +4,11 @@ import unittest
 
 import numpy as np
 
+from nn_toolbox.network import NeuralNetwork
+from hybrid.fuzzy_system import FuzzyRiskSystem
+from hybrid.neuro_fuzzy import NeuroFuzzySystem
+from data.loader import load_dataset
+
 from data.loader import (
     compute_metrics,
     load_data,
@@ -117,5 +122,151 @@ class TestMetrics(unittest.TestCase):
         self.assertEqual(m["accuracy"], 1.0)
 
 
+class TestFuzzySystem(unittest.TestCase):
+
+    def setUp(self):
+        self.fuzzy = FuzzyRiskSystem()
+
+    def test_low_risk(self):
+        result = self.fuzzy.assess(
+            nn_prob=0.05,
+            age=25,
+            bp_or_glucose=80,
+            chol_or_bmi=22,
+        )
+
+        self.assertEqual(
+            result["triage_level"],
+            "Low Risk (Routine)"
+        )
+
+        self.assertGreaterEqual(result["risk_score"], 0)
+        self.assertLessEqual(result["risk_score"], 100)
+        self.assertIn("triage_level", result)
+        self.assertIn("fired_rules", result)
+
+    def test_high_risk(self):
+        result = self.fuzzy.assess(
+            nn_prob=0.95,
+            age=65,
+            bp_or_glucose=180,
+            chol_or_bmi=38,
+        )
+        self.assertGreaterEqual(result["risk_score"], 0)
+        self.assertLessEqual(result["risk_score"], 100)
+        self.assertIn("High Risk", result["triage_level"])
+
+    def test_moderate_risk(self):
+        result = self.fuzzy.assess(
+            nn_prob=0.5,
+            age=45,
+            bp_or_glucose=130,
+            chol_or_bmi=30,
+        )
+        self.assertGreaterEqual(result["risk_score"], 0)
+        self.assertLessEqual(result["risk_score"], 100)
+        self.assertIn("Moderate", result["triage_level"])
+
+    def test_fired_rules_are_list(self):
+        result = self.fuzzy.assess(
+            nn_prob=0.95,
+            age=65,
+            bp_or_glucose=180,
+            chol_or_bmi=38,
+        )
+        self.assertIsInstance(result["fired_rules"], list)
+        self.assertGreater(len(result["fired_rules"]), 0)
+
+
+class TestNeuroFuzzyIntegration(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = load_dataset()
+
+        cls.nn = NeuralNetwork(
+            layer_sizes=[8, 16, 8, 1],
+            activations=["relu", "relu", "sigmoid"],
+            learning_rate=0.01,
+            epochs=10,
+            batch_size=32,
+            loss="bce",
+            seed=42,
+        )
+
+        cls.nn.fit(
+            cls.d["X_train"],
+            cls.d["y_train"],
+            cls.d["X_val"],
+            cls.d["y_val"],
+            verbose=False,
+        )
+
+        cls.hybrid = NeuroFuzzySystem(
+            cls.nn,
+            FuzzyRiskSystem(),
+            feature_indices=(7, 1, 5),
+        )
+
+    def test_predict_patient(self):
+        result = self.hybrid.predict_patient(
+            self.d["X_test_raw"][0],
+            self.d["X_test"][0],
+        )
+
+        self.assertIn("nn_probability", result)
+        self.assertIn("risk_score", result)
+        self.assertIn("triage_level", result)
+        self.assertIn("hybrid_prediction", result)
+        self.assertIn("explanation", result)
+
+        self.assertGreaterEqual(result["nn_probability"], 0)
+        self.assertLessEqual(result["nn_probability"], 1)
+
+        self.assertGreaterEqual(result["risk_score"], 0)
+        self.assertLessEqual(result["risk_score"], 100)
+
+    def test_predict_batch_shapes(self):
+        nn_preds, hybrid_preds, results = self.hybrid.predict_batch(
+            self.d["X_test_raw"],
+            self.d["X_test"],
+        )
+
+        n = len(self.d["X_test"])
+
+        self.assertEqual(len(nn_preds), n)
+        self.assertEqual(len(hybrid_preds), n)
+        self.assertEqual(len(results), n)
+
+    def test_batch_predictions_are_binary(self):
+        _, hybrid_preds, _ = self.hybrid.predict_batch(
+            self.d["X_test_raw"],
+            self.d["X_test"],
+        )
+
+        self.assertTrue(
+            set(np.unique(hybrid_preds)).issubset({0, 1})
+        )
+
+    def test_hybrid_predictions_metrics(self):
+        _, hybrid_preds, _ = self.hybrid.predict_batch(
+            self.d["X_test_raw"],
+            self.d["X_test"],
+        )
+
+        metrics = compute_metrics(
+            self.d["y_test"],
+            hybrid_preds.reshape(-1, 1),
+        )
+
+        self.assertIn("accuracy", metrics)
+        self.assertIn("precision", metrics)
+        self.assertIn("recall", metrics)
+        self.assertIn("f1", metrics)
+
+        for metric in ["accuracy", "precision", "recall", "f1"]:
+            self.assertGreaterEqual(metrics[metric], 0)
+            self.assertLessEqual(metrics[metric], 1)
+            
 if __name__ == "__main__":
     unittest.main()
