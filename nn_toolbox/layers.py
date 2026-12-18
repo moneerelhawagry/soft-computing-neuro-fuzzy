@@ -103,7 +103,15 @@ class DenseLayer:
 
         m = self.X.shape[0]
         act_grad = np.asarray(self.activation.backward(self.Z), dtype=np.float64)
-        dZ = d_arr * act_grad
+        if act_grad.ndim == 3:
+            if act_grad.shape != (m, self.output_dim, self.output_dim):
+                raise ValueError(
+                    f"Expected Jacobian of shape {(m, self.output_dim, self.output_dim)}, "
+                    f"got {act_grad.shape}."
+                )
+            dZ = np.einsum("ij,ijk->ik", d_arr, act_grad)
+        else:
+            dZ = d_arr * act_grad
 
         dW = (self.X.T @ dZ) / m
         db = np.sum(dZ, axis=0, keepdims=True) / m
