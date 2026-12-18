@@ -31,21 +31,25 @@ class NeuroFuzzySystem:
         self.feature_indices = feature_indices
         self.risk_threshold = risk_threshold
 
+    @staticmethod
+    def _first_present(mapping: Mapping[str, float], *keys: str) -> float:
+        """Return the first key present with a non-None value (preserving 0)."""
+        for key in keys:
+            if key in mapping and mapping[key] is not None:
+                return float(mapping[key])
+        raise KeyError(f"Missing required vital key; expected one of {keys}.")
+
     def _extract_vitals(
         self, raw_features: Sequence[float] | np.ndarray | Mapping[str, float]
     ) -> tuple[float, float, float]:
         """Extract (age, bp_or_glucose, chol_or_bmi) from raw_features."""
         if isinstance(raw_features, Mapping):
             age = float(raw_features["age"])
-            bp = float(
-                raw_features.get("bp_or_glucose")
-                or raw_features.get("blood_pressure")
-                or raw_features.get("glucose")
+            bp = self._first_present(
+                raw_features, "bp_or_glucose", "blood_pressure", "glucose"
             )
-            chol = float(
-                raw_features.get("chol_or_bmi")
-                or raw_features.get("cholesterol")
-                or raw_features.get("bmi")
+            chol = self._first_present(
+                raw_features, "chol_or_bmi", "cholesterol", "bmi"
             )
             return age, bp, chol
 

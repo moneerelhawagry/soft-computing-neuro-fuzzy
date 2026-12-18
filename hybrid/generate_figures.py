@@ -53,7 +53,7 @@ def plot_architecture(path: str) -> None:
     _style_box(ax, 0.03, 0.34, 0.19, 0.38, "Data Pipeline", "Pima Diabetes (768x8)\nTrain-only Median & Z-Score\nStratified 60/20/20", "#dbeafe", "#2563eb")
     _style_box(ax, 0.28, 0.45, 0.20, 0.32, "Stage 1: NN\n(From Scratch)", "Dense [8→16→8→1]\nReLU, ReLU, Sigmoid\nBCE Loss, 200 Epochs", "#dcfce7", "#16a34a")
     _style_box(ax, 0.28, 0.14, 0.20, 0.22, "Raw Clinical Vitals", "Unscaled Real Units:\nAge, Glucose, BMI", "#fef9c3", "#ca8a04")
-    _style_box(ax, 0.55, 0.34, 0.21, 0.38, "Stage 2: Mamdani FIS", "scikit-fuzzy (18 Rules)\nTriangular MFs\nCentroid Defuzzification", "#ede9fe", "#7c3aed")
+    _style_box(ax, 0.55, 0.34, 0.21, 0.38, "Stage 2: Mamdani FIS", "scikit-fuzzy (22 Rules)\nTriangular MFs\nCentroid Defuzzification", "#ede9fe", "#7c3aed")
     _style_box(ax, 0.82, 0.34, 0.15, 0.38, "Decision Output", "Risk Score (0–100)\nTriage Level\nFired Rules Trace", "#fee2e2", "#dc2626")
 
     arrow_kw = dict(arrowstyle="-|>,head_width=0.35,head_length=0.55", lw=1.8, color="#334155")

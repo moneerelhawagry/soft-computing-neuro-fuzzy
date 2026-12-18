@@ -76,7 +76,7 @@ class FuzzyRiskSystem:
             self.final_risk.universe, [60.0, 100.0, 100.0]
         )
 
-        # Mamdani Rule Base (12 clinical IF-THEN rules)
+        # Mamdani Rule Base (22 clinical IF-THEN rules; complete 81/81 coverage)
         self._rule_specs = [
             (
                 "R1: IF nn_prob is high AND bp_or_glucose is high THEN final_risk is high",
@@ -270,6 +270,57 @@ class FuzzyRiskSystem:
                     m["nn_prob"]["moderate"],
                     m["age"]["high"],
                     m["chol_or_bmi"]["high"],
+                ),
+            ),
+            # Coverage rules (R19-R22) so every linguistic combination fires a rule
+            (
+                "R19: IF nn_prob is low AND bp_or_glucose is high THEN final_risk is moderate",
+                ctrl.Rule(
+                    self.nn_prob["low"] & self.bp_or_glucose["high"],
+                    self.final_risk["moderate"],
+                ),
+                lambda m: min(m["nn_prob"]["low"], m["bp_or_glucose"]["high"]),
+            ),
+            (
+                "R20: IF nn_prob is moderate AND age is low AND bp_or_glucose is low THEN final_risk is low",
+                ctrl.Rule(
+                    self.nn_prob["moderate"]
+                    & self.age["low"]
+                    & self.bp_or_glucose["low"],
+                    self.final_risk["low"],
+                ),
+                lambda m: min(
+                    m["nn_prob"]["moderate"],
+                    m["age"]["low"],
+                    m["bp_or_glucose"]["low"],
+                ),
+            ),
+            (
+                "R21: IF nn_prob is moderate AND age is high AND bp_or_glucose is low THEN final_risk is moderate",
+                ctrl.Rule(
+                    self.nn_prob["moderate"]
+                    & self.age["high"]
+                    & self.bp_or_glucose["low"],
+                    self.final_risk["moderate"],
+                ),
+                lambda m: min(
+                    m["nn_prob"]["moderate"],
+                    m["age"]["high"],
+                    m["bp_or_glucose"]["low"],
+                ),
+            ),
+            (
+                "R22: IF nn_prob is high AND age is moderate AND bp_or_glucose is low THEN final_risk is moderate",
+                ctrl.Rule(
+                    self.nn_prob["high"]
+                    & self.age["moderate"]
+                    & self.bp_or_glucose["low"],
+                    self.final_risk["moderate"],
+                ),
+                lambda m: min(
+                    m["nn_prob"]["high"],
+                    m["age"]["moderate"],
+                    m["bp_or_glucose"]["low"],
                 ),
             ),
         ]

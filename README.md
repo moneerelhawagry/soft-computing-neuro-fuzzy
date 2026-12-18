@@ -24,17 +24,21 @@ soft-computing-neuro-fuzzy/
 │   └── network.py          # NeuralNetwork (architecture, fit, predict, evaluate)
 ├── data/
 │   ├── __init__.py
-│   └── loader.py           # Dataset loading, train-only scaling, train/val/test split
+│   ├── loader.py           # Dataset loading, train-only scaling, train/val/test split
+│   └── pima.csv            # Pima Indians Diabetes dataset (768 rows, 8 features)
 ├── hybrid/
 │   ├── __init__.py
 │   ├── fuzzy_system.py     # Membership functions, Mamdani rules, defuzzification
+│   ├── generate_figures.py # Generates report plots into report/figures/
 │   ├── neuro_fuzzy.py      # Sequential NN -> Fuzzy pipeline + rule trace
 │   └── main.py             # End-to-end runner & Standalone NN vs. Hybrid comparison
 ├── tests/
 │   ├── __init__.py
 │   ├── test_nn.py          # Unit tests for NN components and persistence
 │   └── test_hybrid.py      # Unit tests for data loader, fuzzy FIS, and hybrid flow
-├── report/                 # Final report PDF, plots, and Appendix (initial design + prompts)
+├── report/
+│   ├── figures/            # Generated architecture, MF, training, metrics & case plots
+│   └── trained_nn_model.json # Saved Stage 1 Neural Network weights & config
 ├── NEURO_FUZZY_TASK_SPLIT.md
 ├── NEURO_FUZZY_TASK_SPLIT.pdf
 ├── requirements.txt
