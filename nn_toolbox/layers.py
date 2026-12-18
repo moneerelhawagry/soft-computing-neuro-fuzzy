@@ -103,7 +103,11 @@ class DenseLayer:
 
         m = self.X.shape[0]
         act_grad = np.asarray(self.activation.backward(self.Z), dtype=np.float64)
-        dZ = d_arr * act_grad
+        if act_grad.ndim == 3:
+            # Handle Jacobian-valued activations (e.g., Softmax) via batched vector-Jacobian product
+            dZ = np.einsum("bi,bij->bj", d_arr, act_grad)
+        else:
+            dZ = d_arr * act_grad
 
         dW = (self.X.T @ dZ) / m
         db = np.sum(dZ, axis=0, keepdims=True) / m

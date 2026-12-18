@@ -212,6 +212,66 @@ class FuzzyRiskSystem:
                 ),
                 lambda m: min(m["nn_prob"]["low"], m["age"]["low"]),
             ),
+            (
+                "R13: IF nn_prob is high AND bp_or_glucose is moderate THEN final_risk is high",
+                ctrl.Rule(
+                    self.nn_prob["high"] & self.bp_or_glucose["moderate"],
+                    self.final_risk["high"],
+                ),
+                lambda m: min(m["nn_prob"]["high"], m["bp_or_glucose"]["moderate"]),
+            ),
+            (
+                "R14: IF nn_prob is low AND chol_or_bmi is high THEN final_risk is moderate",
+                ctrl.Rule(
+                    self.nn_prob["low"] & self.chol_or_bmi["high"],
+                    self.final_risk["moderate"],
+                ),
+                lambda m: min(m["nn_prob"]["low"], m["chol_or_bmi"]["high"]),
+            ),
+            (
+                "R15: IF nn_prob is low AND bp_or_glucose is low THEN final_risk is low",
+                ctrl.Rule(
+                    self.nn_prob["low"] & self.bp_or_glucose["low"],
+                    self.final_risk["low"],
+                ),
+                lambda m: min(m["nn_prob"]["low"], m["bp_or_glucose"]["low"]),
+            ),
+            (
+                "R16: IF nn_prob is low AND age is moderate AND bp_or_glucose is moderate THEN final_risk is low",
+                ctrl.Rule(
+                    self.nn_prob["low"]
+                    & self.age["moderate"]
+                    & self.bp_or_glucose["moderate"],
+                    self.final_risk["low"],
+                ),
+                lambda m: min(
+                    m["nn_prob"]["low"],
+                    m["age"]["moderate"],
+                    m["bp_or_glucose"]["moderate"],
+                ),
+            ),
+            (
+                "R17: IF nn_prob is moderate AND bp_or_glucose is high THEN final_risk is high",
+                ctrl.Rule(
+                    self.nn_prob["moderate"] & self.bp_or_glucose["high"],
+                    self.final_risk["high"],
+                ),
+                lambda m: min(m["nn_prob"]["moderate"], m["bp_or_glucose"]["high"]),
+            ),
+            (
+                "R18: IF nn_prob is moderate AND age is high AND chol_or_bmi is high THEN final_risk is high",
+                ctrl.Rule(
+                    self.nn_prob["moderate"]
+                    & self.age["high"]
+                    & self.chol_or_bmi["high"],
+                    self.final_risk["high"],
+                ),
+                lambda m: min(
+                    m["nn_prob"]["moderate"],
+                    m["age"]["high"],
+                    m["chol_or_bmi"]["high"],
+                ),
+            ),
         ]
 
         rules = [spec[1] for spec in self._rule_specs]
@@ -308,11 +368,13 @@ class FuzzyRiskSystem:
         sim.input["bp_or_glucose"] = bp_c
         sim.input["chol_or_bmi"] = chol_c
 
+        used_fallback = False
         try:
             sim.compute()
             risk_score = float(sim.output["final_risk"])
         except Exception:
             # Fallback if no rule fires strongly enough for centroid defuzzification
+            used_fallback = True
             risk_score = float(p_nn * 100.0)
 
         memberships = self._compute_memberships(p_nn, age_c, bp_c, chol_c)
@@ -326,4 +388,5 @@ class FuzzyRiskSystem:
             "risk_score": round(risk_score, 2),
             "triage_level": self._score_to_triage(risk_score),
             "fired_rules": fired_rules,
+            "used_fallback": used_fallback,
         }

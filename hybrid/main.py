@@ -23,15 +23,16 @@ def _select_borderline_cases(
     results: list[dict], y_true: np.ndarray, max_cases: int = 5
 ) -> list[tuple[int, int, dict]]:
     """Select up to max_cases borderline patients (NN prob near 0.50)."""
+    y_flat = np.asarray(y_true).ravel()
     indexed = [
-        (i, int(y_true[i]), res)
+        (i, int(y_flat[i]), res)
         for i, res in enumerate(results)
         if 0.35 <= res["nn_probability"] <= 0.65
     ]
     if not indexed:
         # Fallback: pick patients closest to 0.50
         indexed = sorted(
-            [(i, int(y_true[i]), res) for i, res in enumerate(results)],
+            [(i, int(y_flat[i]), res) for i, res in enumerate(results)],
             key=lambda item: abs(item[2]["nn_probability"] - 0.50),
         )
     return indexed[:max_cases]
@@ -78,7 +79,10 @@ def main() -> None:
     os.makedirs("report", exist_ok=True)
     nn.save(model_path)
     reloaded_nn = NeuralNetwork.load(model_path)
-    print(f"\nSaved and reloaded NN model from: {model_path}")
+    assert np.allclose(
+        nn.predict(X_test_scaled), reloaded_nn.predict(X_test_scaled)
+    ), "Reloaded model predictions do not match original model."
+    print(f"\nSaved and reloaded NN model from: {model_path} (predictions match 100%)")
 
     # 4. Build Hybrid Neuro-Fuzzy System using reloaded NN
     fuzzy = FuzzyRiskSystem()
@@ -90,12 +94,17 @@ def main() -> None:
 
     # 5. Evaluate Standalone NN vs. Hybrid Neuro-Fuzzy on unseen test set
     nn_preds, hybrid_preds, results = hybrid.predict_batch(X_test_raw, X_test_scaled)
+    fallback_count = sum(1 for r in results if r.get("used_fallback"))
 
     nn_metrics = compute_metrics(y_test, nn_preds)
     hybrid_metrics = compute_metrics(y_test, hybrid_preds)
 
     _print_metrics("Standalone Neural Network (Test Set)", nn_metrics)
     _print_metrics("Hybrid Neuro-Fuzzy System (Test Set)", hybrid_metrics)
+    print(
+        f"\nFuzzy Rule Coverage: {len(results) - fallback_count}/{len(results)} "
+        f"patients (fallbacks: {fallback_count})"
+    )
 
     # 6. Highlight 3-5 borderline patient case studies
     print("\n=== Borderline Patient Case Studies ===")

@@ -85,6 +85,7 @@ class NeuroFuzzySystem:
         risk_score = fuzzy_out["risk_score"]
         triage_level = fuzzy_out["triage_level"]
         fired_rules = fuzzy_out["fired_rules"]
+        used_fallback = bool(fuzzy_out.get("used_fallback", False))
 
         explanation = (
             f"NN Probability={nn_prob:.2f} | "
@@ -100,6 +101,7 @@ class NeuroFuzzySystem:
             "triage_level": triage_level,
             "hybrid_prediction": int(risk_score >= self.risk_threshold),
             "fired_rules": fired_rules,
+            "used_fallback": used_fallback,
             "explanation": explanation,
         }
 

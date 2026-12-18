@@ -104,11 +104,13 @@ class NeuralNetwork:
 
         for i in range(num_transitions):
             act = get_activation(activations[i])
+            layer_seed = None if self.seed is None else self.seed + i
             layer = DenseLayer(
                 input_dim=layer_sizes[i],
                 output_dim=layer_sizes[i + 1],
                 activation=act,
                 init_method=init_method,
+                seed=layer_seed,
             )
             self.add_layer(layer)
 

@@ -78,7 +78,7 @@ python -m hybrid.main
 ## 🔀 Git Workflow for Team Members
 1. Clone the repo and checkout your branch:
    ```bash
-   git clone https://github.com/<your-username>/soft-computing-neuro-fuzzy.git
+   git clone https://github.com/moneerelhawagry/soft-computing-neuro-fuzzy.git
    cd soft-computing-neuro-fuzzy
    git checkout <your-branch-name>
    ```
