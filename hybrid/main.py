@@ -66,7 +66,7 @@ def main() -> None:
         layer_sizes=[input_dim, 16, 8, 1],
         activations=["relu", "relu", "sigmoid"],
         learning_rate=0.01,
-        epochs=100,
+        epochs=200,
         batch_size=32,
         loss="bce",
         seed=42,
@@ -90,6 +90,7 @@ def main() -> None:
         nn_model=reloaded_nn,
         fuzzy_system=fuzzy,
         feature_indices=vital_indices,
+        risk_threshold=55.0,
     )
 
     # 5. Evaluate Standalone NN vs. Hybrid Neuro-Fuzzy on unseen test set
