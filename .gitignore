@@ -19,3 +19,6 @@ Thumbs.db
 
 # Saved models / outputs (keep sample/reports if desired)
 *.log
+
+# Local Member 3 notes (do not push)
+MEMBER3_README.md
