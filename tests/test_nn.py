@@ -97,6 +97,38 @@ class TestNeuralNetwork(unittest.TestCase):
             history["train_loss"][0]
         )
 
+    def test_xor_convergence(self):
+        X_xor = np.array([
+            [0, 0],
+            [0, 1],
+            [1, 0],
+            [1, 1],
+        ], dtype=float)
+
+        y_xor = np.array([
+            [0],
+            [1],
+            [1],
+            [0],
+        ], dtype=float)
+
+        nn = NeuralNetwork(
+            layer_sizes=[2, 8, 1],
+            activations=["relu", "sigmoid"],
+            learning_rate=0.05,
+            epochs=5000,
+            batch_size=4,
+            loss="bce",
+            seed=42,
+        )
+
+        nn.fit(X_xor, y_xor, verbose=False)
+
+        probabilities = nn.predict(X_xor)
+        predictions = (probabilities >= 0.5).astype(int)
+
+        np.testing.assert_array_equal(predictions, y_xor.astype(int))
+        
     def test_dense_layer_forward_shape(self):
         layer = DenseLayer(
             input_dim=2,
